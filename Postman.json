@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "ESET Threat Intelligence TAXII2&GraphQL examples",
+    "description": null,
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public Index",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/taxii+json;version=2.1",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "description": "",
+        "url": {
+          "raw": "https://taxii.eset.com/taxii2",
+          "protocol": "https",
+          "host": [
+            "taxii",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "taxii2"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "Collections - List of Feeds",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/taxii+json;version=2.1",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "{{taxiiPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "{{taxiiUsername}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections",
+          "protocol": "https",
+          "host": [
+            "taxii",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "taxii2",
+            "643f4eb5-f8b7-46a3-a606-6d61d5ce223a",
+            "collections"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "Collection - Malicious File Feed",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/taxii+json;version=2.1",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "{{taxiiPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "{{taxiiUsername}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/ee6a153ed77e4ec3ab21e76cc2074b9f/",
+          "protocol": "https",
+          "host": [
+            "taxii",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "taxii2",
+            "643f4eb5-f8b7-46a3-a606-6d61d5ce223a",
+            "collections",
+            "ee6a153ed77e4ec3ab21e76cc2074b9f",
+            ""
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "GraphQL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{bearerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://eti.eset.com/graphql",
+          "protocol": "https",
+          "host": [
+            "eti",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "graphql"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query BotnetWithCncs($sha1: String!) {\n  iocSearchBotnet(sha1: $sha1) {\n    threat\n    targets\n    cncs { url tcp last_alive }\n  }\n}",
+            "variables": "{\"sha1\": \"4c289f978c4c464da05cee4c33101ea7f5291d7b\"}"
+          }
+        }
+      }
+    },
+    {
+      "name": "Manifest - Malicious File Feed",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/taxii+json;version=2.1,application/stix+json;version=2.1",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "{{taxiiPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "{{taxiiUsername}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/ee6a153ed77e4ec3ab21e76cc2074b9f/manifest/?added_after={{added_after_TS}}",
+          "protocol": "https",
+          "host": [
+            "taxii",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "taxii2",
+            "643f4eb5-f8b7-46a3-a606-6d61d5ce223a",
+            "collections",
+            "ee6a153ed77e4ec3ab21e76cc2074b9f",
+            "manifest",
+            ""
+          ],
+          "query": [
+            {
+              "key": "added_after",
+              "value": "{{added_after_TS}}"
+            }
+          ],
+          "variable": []
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);",
+              "pm.environment.set(\"added_after_TS\", oneHourAgo.toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Objects - Malicious File Feed",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/taxii+json;version=2.1",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "User-Agent",
+            "value": "eset-taxii-downloader/1.0",
+            "description": "",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "{{taxiiPassword}}",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "{{taxiiUsername}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/8d3490d688ce4a989aee9af5c680d8bf/objects/",
+          "protocol": "https",
+          "host": [
+            "taxii",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "taxii2",
+            "643f4eb5-f8b7-46a3-a606-6d61d5ce223a",
+            "collections",
+            "8d3490d688ce4a989aee9af5c680d8bf",
+            "objects",
+            ""
+          ],
+          "query": [],
+          "variable": []
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              "const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);",
+              "pm.environment.set(\"added_after_TS\", oneHourAgo.toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GraphQL iocSearch",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{bearerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "",
+        "url": {
+          "raw": "https://eti.eset.com/graphql",
+          "protocol": "https",
+          "host": [
+            "eti",
+            "eset",
+            "com"
+          ],
+          "path": [
+            "graphql"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query IocSearch($conditions: String!) {\n  iocSearch(conditions: $conditions) {\n    ... on IoCFile {\n      sha1\n      sha256\n      first_seen\n      threat\n    }\n    ... on IoCDomain {\n      last_seen\n      first_seen\n      domain\n      state\n    }\n  }\n}",
+            "variables": "{\n  \"conditions\": \"example.com\"\n}"
+          }
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "username",
+      "value": "generate-username-in-eti-portal-profile-access-tokens-and-credentials",
+      "type": "default"
+    },
+    {
+      "key": "password",
+      "value": "generated-password-in-eti-portal-profile-access-tokens-and-credentials",
+      "type": "default"
+    },
+    {
+      "key": "taxiiUsername",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "taxiiPassword",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "bearerToken",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "added_after_TS",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

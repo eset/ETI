@@ -1,0 +1,220 @@
+opencollection: 1.0.0
+info:
+  name: ESET Threat Intelligence TAXII2&GraphQL examples
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ''
+      port: ''
+      auth:
+        username: ''
+        password: ''
+      bypassProxy: ''
+  environments:
+    - name: ETI
+      variables:
+        - name: taxiiBaseUrl
+          value: https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a
+        - name: added_after_TS
+          value: '2026-09-22T10:35:23.065Z'
+        - name: bearerToken
+          secret: true
+        - name: taxiiUsername
+          secret: true
+        - name: taxiiPassword
+          secret: true
+items:
+  - info:
+      name: Collection - Malicious File Feed
+      type: http
+      seq: 3
+    http:
+      method: GET
+      url: https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/ee6a153ed77e4ec3ab21e76cc2074b9f/
+      headers:
+        - name: Accept
+          value: application/taxii+json;version=2.1
+      auth:
+        type: basic
+        username: '{{taxiiUsername}}'
+        password: '{{taxiiPassword}}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: Collections - List of Feeds
+      type: http
+      seq: 2
+    http:
+      method: GET
+      url: https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections
+      headers:
+        - name: Accept
+          value: application/taxii+json;version=2.1
+      auth:
+        type: basic
+        username: '{{taxiiUsername}}'
+        password: '{{taxiiPassword}}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: GraphQL iocSearch
+      type: graphql
+      seq: 7
+    graphql:
+      url: https://eti.eset.com/graphql
+      method: POST
+      body:
+        query: |-
+          query IocSearch($conditions: String!) {
+            iocSearch(conditions: $conditions) {
+              ... on IoCFile {
+                sha1
+                sha256
+                first_seen
+                threat
+              }
+              ... on IoCDomain {
+                last_seen
+                first_seen
+                domain
+                state
+              }
+            }
+          }
+        variables: |-
+          {
+            "conditions": "example.com"
+          }
+      auth:
+        type: bearer
+        token: '{{bearerToken}}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: GraphQL
+      type: graphql
+      seq: 4
+    graphql:
+      url: https://eti.eset.com/graphql
+      method: POST
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        query: |-
+          query BotnetWithCncs($sha1: String!) {
+            iocSearchBotnet(sha1: $sha1) {
+              threat
+              targets
+              cncs { url tcp last_alive }
+            }
+          }
+        variables: '{"sha1": "4c289f978c4c464da05cee4c33101ea7f5291d7b"}'
+      auth:
+        type: bearer
+        token: '{{bearerToken}}'
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: Manifest - Malicious File Feed
+      type: http
+      seq: 5
+    http:
+      method: GET
+      url: https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/ee6a153ed77e4ec3ab21e76cc2074b9f/manifest/?added_after={{added_after_TS}}
+      headers:
+        - name: Accept
+          value: application/taxii+json;version=2.1,application/stix+json;version=2.1
+      params:
+        - name: added_after
+          value: '{{added_after_TS}}'
+          type: query
+      auth:
+        type: basic
+        username: '{{taxiiUsername}}'
+        password: '{{taxiiPassword}}'
+    runtime:
+      scripts:
+        - type: before-request
+          code: "const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);\r\nbru.setEnvVar(\"added_after_TS\", oneHourAgo.toISOString());"
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: Objects - Malicious File Feed
+      type: http
+      seq: 6
+    http:
+      method: GET
+      url: https://taxii.eset.com/taxii2/643f4eb5-f8b7-46a3-a606-6d61d5ce223a/collections/8d3490d688ce4a989aee9af5c680d8bf/objects/
+      headers:
+        - name: Accept
+          value: application/taxii+json;version=2.1
+        - name: User-Agent
+          value: eset-taxii-downloader/1.0
+      auth:
+        type: basic
+        username: '{{taxiiUsername}}'
+        password: '{{taxiiPassword}}'
+    runtime:
+      scripts:
+        - type: before-request
+          code: "const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);\r\nbru.setEnvVar(\"added_after_TS\", oneHourAgo.toISOString());"
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+  - info:
+      name: Public Index
+      type: http
+      seq: 1
+    http:
+      method: GET
+      url: https://taxii.eset.com/taxii2
+      headers:
+        - name: Accept
+          value: application/taxii+json;version=2.1
+      auth: inherit
+    settings:
+      encodeUrl: true
+      timeout: 0
+      followRedirects: true
+      maxRedirects: 5
+      forwardAuthorizationHeader: false
+request:
+  variables:
+    - name: username
+      value: generate-username-in-eti-portal-profile-access-tokens-and-credentials
+    - name: password
+      value: generated-password-in-eti-portal-profile-access-tokens-and-credentials
+bundled: true
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    exportedAt: '2026-09-24T05:41:19.385Z'
+    exportedUsing: Bruno
